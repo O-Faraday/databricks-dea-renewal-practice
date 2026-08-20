@@ -1,4 +1,8 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "5"
+# ///
 # MAGIC %md
 # MAGIC # 01 · COPY INTO
 # MAGIC **Exam objective:** Section 1 — *Use COPY INTO to perform incremental file ingestion from cloud object storage into Unity Catalog-governed Delta tables.*
@@ -9,7 +13,7 @@
 
 # COMMAND ----------
 
-catalog = "main"
+catalog = "demo"
 schema = "dea_practice"
 
 spark.sql(f"CREATE SCHEMA IF NOT EXISTS {catalog}.{schema}")
@@ -22,7 +26,7 @@ spark.sql(f"CREATE VOLUME IF NOT EXISTS {catalog}.{schema}.landing")
 # COMMAND ----------
 
 sample_csv = "id,name,amount\n1,Alice,100\n2,Bob,200\n3,Carla,150\n"
-dbutils.fs.put(f"/Volumes/{catalog}/{schema}/landing/orders_01.csv", sample_csv, overwrite=True)
+dbutils.fs.put(f"/Volumes/{catalog}/{schema}/landing/orders_03.csv", sample_csv, overwrite=True)
 
 # COMMAND ----------
 
@@ -42,7 +46,13 @@ CREATE TABLE IF NOT EXISTS {catalog}.{schema}.orders_bronze (
 
 spark.sql(f"""
 COPY INTO {catalog}.{schema}.orders_bronze
-FROM '/Volumes/{catalog}/{schema}/landing/'
+FROM (
+  SELECT
+    CAST(id AS INT) AS id,
+    name,
+    CAST(amount AS DOUBLE) AS amount
+  FROM '/Volumes/{catalog}/{schema}/landing/'
+)
 FILEFORMAT = CSV
 FORMAT_OPTIONS ('header' = 'true')
 """)
@@ -74,7 +84,13 @@ dbutils.fs.put(f"/Volumes/{catalog}/{schema}/landing/orders_02.csv", sample_csv_
 
 spark.sql(f"""
 COPY INTO {catalog}.{schema}.orders_bronze
-FROM '/Volumes/{catalog}/{schema}/landing/'
+FROM (
+  SELECT
+    CAST(id AS INT) AS id,
+    name,
+    CAST(amount AS DOUBLE) AS amount
+  FROM '/Volumes/{catalog}/{schema}/landing/'
+)
 FILEFORMAT = CSV
 FORMAT_OPTIONS ('header' = 'true')
 """)
