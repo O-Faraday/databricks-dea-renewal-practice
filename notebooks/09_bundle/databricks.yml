@@ -1,0 +1,21 @@
+bundle:
+  name: dea-renewal-practice-bundle
+
+resources:
+  jobs:
+    hello_job:
+      name: hello_job
+      tasks:
+        - task_key: hello_task
+          notebook_task:
+            notebook_path: ./hello.py
+
+targets:
+  dev:
+    default: true
+    mode: development
+  # Add a `prod` target here once you have a second workspace/host to point it at.
+  # prod:
+  #   mode: production
+  #   workspace:
+  #     host: https://your-prod-workspace.cloud.databricks.com
